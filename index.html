@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Emily Mizer — 360° Studio Lookbook</title>
+    <meta name="description" content="Emily Mizer — Interactive 360° studio lookbook." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;0,6..96,600;1,6..96,400&family=IBM+Plex+Mono:wght@400;500&family=Karla:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div id="app" class="app">
+      <!-- Seamless pixel-matched studio cyclorama -->
+      <div id="studio-backdrop" class="studio-backdrop" aria-hidden="true"></div>
+
+      <!-- Interactive Photographic 360° Stage -->
+      <main id="turntable-stage" class="turntable-stage" aria-label="Emily Mizer interactive 360-degree studio lookbook">
+        <!-- Perspective architectural floor degree ring -->
+        <div class="compass-floor" aria-hidden="true">
+          <svg id="compass-svg" class="compass-svg" viewBox="0 0 400 400" fill="none">
+            <circle cx="200" cy="200" r="176" stroke="currentColor" stroke-width="1" stroke-opacity="0.48" />
+            <circle cx="200" cy="200" r="158" stroke="currentColor" stroke-width="0.7" stroke-opacity="0.24" />
+            <g id="compass-ticks" stroke="currentColor"></g>
+          </svg>
+        </div>
+
+        <!-- Stacked, micro-aligned, feathered full-resolution studio photographs -->
+        <div id="photo-viewport" class="photo-viewport">
+          <div id="photo-layers" class="photo-layers"></div>
+        </div>
+      </main>
+
+      <!-- Top-Left Editorial Print Masthead + Look Index -->
+      <header class="folio-header hud-element">
+        <div class="masthead-bar">
+          <span class="masthead-name">EMILY MIZER</span>
+          <span id="source-badge" class="source-badge is-original">RAW JPG</span>
+        </div>
+
+        <div class="look-header-card">
+          <div class="look-header-top">
+            <span id="look-number" class="look-num-tag">LOOK 01</span>
+            <span class="look-domain">emilymizer.beauty</span>
+          </div>
+          <h1 id="look-title" class="folio-title">Ivory &amp; Denim</h1>
+          <p id="look-subtitle" class="folio-subtitle">Tailored sleeveless vest, bootcut denim, cognac leather</p>
+        </div>
+
+        <!-- Crisp Print Contact-Sheet Outfit Switcher -->
+        <div id="look-switcher" class="look-switcher" role="tablist" aria-label="Select look"></div>
+      </header>
+
+      <!-- Top-Right Editorial Utility Strip -->
+      <div class="top-actions hud-element">
+        <button id="btn-zoom" class="strip-btn" type="button" title="Toggle 2× detail zoom (or scroll)">
+          <span id="zoom-label">1.0×</span>
+        </button>
+
+        <button id="btn-download" class="strip-icon-btn" type="button" title="Download current full-res JPG" aria-label="Download current photograph">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+        </button>
+
+        <button id="btn-clean" class="strip-icon-btn" type="button" title="Hide interface (H)" aria-label="Hide interface">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+            <circle cx="12" cy="12" r="3"></circle>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Restore Controls button (only shown in Clean Mode) -->
+      <button id="btn-restore-hud" class="restore-hud-btn" type="button">SHOW INDEX</button>
+
+      <!-- Left/Right Quick Step Chevrons -->
+      <button id="btn-prev" class="stage-arrow stage-arrow-left hud-element" type="button" aria-label="Previous angle">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+          <polyline points="15 18 9 12 15 6"></polyline>
+        </svg>
+      </button>
+      <button id="btn-next" class="stage-arrow stage-arrow-right hud-element" type="button" aria-label="Next angle">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+          <polyline points="9 18 15 12 9 6"></polyline>
+        </svg>
+      </button>
+
+      <!-- Subtle Drag Hint -->
+      <div id="drag-hint" class="drag-hint hud-element" aria-hidden="true">
+        <span>DRAG TO SPIN 360°</span>
+        <span class="hint-sep">/</span>
+        <span>SCROLL TO ZOOM</span>
+      </div>
+
+      <!-- Bottom Crisp Paper Editorial Turntable Bar -->
+      <nav class="turntable-dock hud-element" aria-label="Photographic Turntable Controls">
+        <div id="angle-stops" class="dock-row dock-angles" role="group" aria-label="Studio camera angles"></div>
+
+        <div class="dock-divider" aria-hidden="true"></div>
+
+        <div class="dock-row dock-spin">
+          <button id="btn-spin" class="spin-toggle" type="button" aria-pressed="false" title="Auto-spin turntable (Space)">
+            <svg class="icon-pause" width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <rect x="6" y="4" width="4" height="16"></rect>
+              <rect x="14" y="4" width="4" height="16"></rect>
+            </svg>
+            <svg class="icon-play" width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <polygon points="6,4 20,12 6,20"></polygon>
+            </svg>
+            <span>SPIN</span>
+          </button>
+
+          <button id="btn-speed" class="speed-btn" type="button" title="Cycle spin speed">1×</button>
+
+          <div class="scrubber-wrap">
+            <input
+              id="angle-scrubber"
+              class="angle-scrubber"
+              type="range"
+              min="0"
+              max="359"
+              step="1"
+              value="0"
+              aria-label="Spin angle in degrees"
+            />
+          </div>
+
+          <div class="degree-readout" aria-live="off">
+            <span id="degree-value">000</span><span class="degree-symbol">°</span>
+          </div>
+
+          <button id="btn-exact-toggle" class="exact-btn" type="button" title="Toggle between Full 360° and Exact Uploaded JPGs only">
+            ALL 360°
+          </button>
+        </div>
+      </nav>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
