@@ -12,7 +12,6 @@ const compassTicks = document.getElementById('compass-ticks');
 const titleEl = document.getElementById('look-title');
 const lookNumberEl = document.getElementById('look-number');
 const subtitleEl = document.getElementById('look-subtitle');
-const sourceBadge = document.getElementById('source-badge');
 const lookSwitcherEl = document.getElementById('look-switcher');
 const angleStopsEl = document.getElementById('angle-stops');
 
@@ -20,7 +19,6 @@ const degreeValue = document.getElementById('degree-value');
 const scrubber = document.getElementById('angle-scrubber');
 const btnSpin = document.getElementById('btn-spin');
 const btnSpeed = document.getElementById('btn-speed');
-const btnExact = document.getElementById('btn-exact-toggle');
 const btnPrev = document.getElementById('btn-prev');
 const btnNext = document.getElementById('btn-next');
 const btnZoom = document.getElementById('btn-zoom');
@@ -48,7 +46,6 @@ for (let deg = 0; deg < 360; deg += 10) {
 }
 
 let currentLook = LOOKS[0];
-let exactOnly = false;
 let isScrubbing = false;
 const SPEEDS = [0.5, 1, 2];
 let speedIdx = 1;
@@ -82,8 +79,6 @@ const turntable = new PhotoTurntable(stageEl, layersEl, compassSvg, {
       scrubber.value = String(deg);
     }
     if (nearestFrame) {
-      sourceBadge.textContent = nearestFrame.original ? 'RAW JPG' : `STUDIO ${nearestFrame.deg}°`;
-      sourceBadge.classList.toggle('is-original', Boolean(nearestFrame.original));
       for (const btn of angleStopsEl.querySelectorAll('.angle-btn')) {
         btn.classList.toggle('is-active', Number(btn.dataset.deg) === nearestFrame.deg);
       }
@@ -99,12 +94,8 @@ function renderAngleButtons() {
     btn.type = 'button';
     btn.className = 'angle-btn';
     btn.dataset.deg = String(frame.deg);
-    btn.title = frame.original
-      ? `${frame.label} (${frame.deg}°) — Your exact uploaded JPG`
-      : `${frame.label} (${frame.deg}°) — Studio turnaround angle`;
-    btn.innerHTML = frame.original
-      ? `<span class="orig-dot" aria-hidden="true"></span><span>${frame.label}</span>`
-      : `<span>${frame.label}</span>`;
+    btn.title = `${frame.label} (${frame.deg}°)`;
+    btn.innerHTML = `<span>${frame.label}</span>`;
     btn.addEventListener('click', () => {
       dismissHint();
       if (turntable.isAutoSpinning) {
@@ -120,7 +111,6 @@ function renderAngleButtons() {
 function renderLookSwitcher() {
   lookSwitcherEl.innerHTML = '';
   for (const look of LOOKS) {
-    const origCount = look.frames.filter((f) => f.original).length;
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.role = 'tab';
@@ -131,7 +121,7 @@ function renderLookSwitcher() {
 
     const countLabel = look.isFull360
       ? `360° · ${look.frames.length} angles`
-      : `${look.frames.length} angles · ${origCount} JPG`;
+      : `${look.frames.length} angles`;
 
     btn.innerHTML = `
       <img src="${look.thumb}" alt="${look.title}" />
@@ -149,18 +139,12 @@ function renderLookSwitcher() {
 async function selectLook(lookId) {
   const look = LOOKS.find((l) => l.id === lookId) || LOOKS[0];
   currentLook = look;
-  exactOnly = false;
 
   document.documentElement.style.setProperty('--accent', look.accent);
   backdropEl.style.background = look.backdrop;
   if (lookNumberEl) lookNumberEl.textContent = `LOOK ${look.number}`;
   titleEl.textContent = look.title;
   subtitleEl.textContent = look.subtitle;
-
-  const origCount = look.frames.filter((f) => f.original).length;
-  btnExact.classList.toggle('is-hidden', origCount < 2);
-  btnExact.classList.remove('is-active');
-  btnExact.textContent = 'ALL 360°';
 
   for (const pill of lookSwitcherEl.querySelectorAll('.look-pill')) {
     const active = pill.dataset.lookId === look.id;
@@ -198,21 +182,6 @@ btnSpeed.addEventListener('click', () => {
   if (!turntable.isAutoSpinning) {
     turntable.setAutoSpin(true);
     setSpinUI(true);
-  }
-});
-
-// Exact JPGs Only / All 360° toggle (Look 01 has 3 exact JPGs vs 8 full 360° angles)
-btnExact.addEventListener('click', () => {
-  exactOnly = !exactOnly;
-  btnExact.classList.toggle('is-active', exactOnly);
-  btnExact.textContent = exactOnly ? 'EXACT JPGS' : 'ALL 360°';
-  turntable.setExactOnly(exactOnly);
-  renderAngleButtons();
-  const nearest = turntable.getNearestFrame();
-  if (nearest) {
-    for (const btn of angleStopsEl.querySelectorAll('.angle-btn')) {
-      btn.classList.toggle('is-active', Number(btn.dataset.deg) === nearest.deg);
-    }
   }
 });
 

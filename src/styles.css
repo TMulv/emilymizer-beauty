@@ -226,21 +226,12 @@ body {
   line-height: 1;
 }
 
-.source-badge {
-  padding: 2px 6px;
-  border-radius: 1px;
+.masthead-tag {
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: 10px;
   font-weight: 500;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  background: rgba(255, 255, 255, 0.12);
-  color: rgba(246, 244, 239, 0.85);
-}
-
-.source-badge.is-original {
-  background: var(--accent);
-  color: #ffffff;
+  letter-spacing: 0.14em;
+  color: rgba(246, 244, 239, 0.7);
 }
 
 .look-header-card {
